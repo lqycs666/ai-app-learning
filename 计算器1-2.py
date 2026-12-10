@@ -1,0 +1,6 @@
+﻿num1=int(input("璇疯緭鍏ョ涓€涓暟瀛楋細"))
+num2=int(input("璇疯緭鍏ョ浜屼釜鏁板瓧锛?))
+print("num1+num2=",num1+num2,"杩欐槸鍔犳硶")
+print("num1-num2",num1-num2,"杩欐槸鍑忔硶")
+print("num1*num2",num1*num2,"杩欐槸涔樻硶")
+print("num1/num2",num1/num2,"杩欐槸闄ゆ硶")
