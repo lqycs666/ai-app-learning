@@ -1,18 +1,18 @@
-﻿import requests
+import requests
 import math
 
 zhipu_key = "你的智谱key"
 url = "https://open.bigmodel.cn/api/paas/v4/embeddings"
 
-# "r" 鈥斺€?鍙妯″紡锛坮ead锛?  with鐢ㄥ畬鑷姩鍏抽棴鏂囦欢锛堟爣鍑嗗啓娉曪紝涓嶇敤鎵嬪姩 f.close()锛?
+# "r" —— 只读模式（read）   with用完自动关闭文件（标准写法，不用手动 f.close()）
 
-with open("璧勬枡.txt","r",encoding="utf-8") as f:    # 闃呰璧勬枡鏂囦欢锛宱pen("璧勬枡.txt", "r", encoding="utf-8") 鈥斺€?鎵撳紑鏂囦欢
-                                                    # utf-8缂栫爜鏍煎紡锛屽彲浠ヨ鍙栦腑鏂囥€俛s f 鈥斺€?鎶婃枃浠跺璞¤祴鍊肩粰鍙橀噺f
-    text = f.read()                                 # 鎵€鏈夊唴瀹硅鎴愪竴涓瓧绗︿覆
-chunks = []                                         # split() 姘歌繙杩斿洖涓€涓垪琛紝鍒楄〃閲岀殑姣忎釜鍏冪礌鏄瓧绗︿覆锛堝垏鍑烘潵鐨勬瘡涓€娈碉級
-for para in text.split("\n\n"):                     # text.split("\n\n") 鈥斺€?鎶婂瓧绗︿覆鎸変袱涓崲琛岀鍒嗗壊鎴愬涓钀斤紙鏂囦欢閲屼袱涓祫鏂欓棿鏈変袱涓崲琛岋級
-    para = para.strip()                             # para.strip() 鈥斺€?鍘绘帀棣栧熬鐨勭┖鐧藉瓧绗︺€備緥濡傦細 
-                                                    # "  hello  ".strip()      # 鈫?"hello"鍘绘帀涓よ竟鎵€鏈夌┖鏍?  "he llo".strip()         # 鈫?"he llo"涓棿鐨勬病鍔紒
+with open("资料.txt","r",encoding="utf-8") as f:    # 阅读资料文件，open("资料.txt", "r", encoding="utf-8") —— 打开文件
+                                                    # utf-8编码格式，可以读取中文。as f —— 把文件对象赋值给变量f
+    text = f.read()                                 # 所有内容读成一个字符串
+chunks = []                                         # split() 永远返回一个列表，列表里的每个元素是字符串（切出来的每一段）
+for para in text.split("\n\n"):                     # text.split("\n\n") —— 把字符串按两个换行符分割成多个段落（文件里两个资料间有两个换行）
+    para = para.strip()                             # para.strip() —— 去掉首尾的空白字符。例如： 
+                                                    # "  hello  ".strip()      # → "hello"去掉两边所有空格   "he llo".strip()         # → "he llo"中间的没动！
     if para:
         chunks.append(para)
 
@@ -45,7 +45,7 @@ for chunk in chunks:
     vec = get_embedding(chunk)
     chunk_vect.append((chunk,vec))
 while True:
-    question = input("璇疯緭鍏ラ棶棰?")
+    question = input("请输入问题:")
     q_vec = get_embedding(question)
     scored=[]
     for chunk,vec in chunk_vect:
@@ -53,16 +53,16 @@ while True:
         scored.append((chunk,score))
     scored.sort(key= lambda x:x[1],reverse=True)
     top=scored[:2]
-    print("===妫€绱㈢粨鏋?==")
+    print("===检索结果===")
     for chunk,score in top:
         print(f"{chunk} {score:.4f}")
-    context ="\n".join(chunk for chunk,score in top)    # 鎶婄浉鍏宠祫鏂欏潡鐢ㄦ崲琛岀杩炴帴璧锋潵
+    context ="\n".join(chunk for chunk,score in top)    # 把相关资料块用换行符连接起来
     messages = [
-        {"role":"system","content":"浣犲彧闇€瑕佹牴鎹祫鏂欏洖绛旈棶棰橈紝璧勬枡涓病鏈夊氨璇翠笉鐭ラ亾"},
-        {"role":"user","content":f"璧勬枡鏄?\n{context}\n\n闂鏄?{question}"}
+        {"role":"system","content":"你只需要根据资料回答问题，资料中没有就说不知道"},
+        {"role":"user","content":f"资料是:\n{context}\n\n问题是:{question}"}
 ]
     data = {"model":"deepseek-chat","messages":messages}
     resp = requests.post(chat_url,headers=chat_headers,json=data)
     result = resp.json()
-    print("===鍥炵瓟===")
+    print("===回答===")
     print(result["choices"][0]["message"]["content"])

@@ -1,26 +1,26 @@
-﻿import requests
-                                                        # RAG灏辨槸妫€绱?澧炲己+鐢熸垚
-                                                        # "澧炲己"锛圓ugmented锛夌殑鎰忔€濆氨鏄細妯″瀷鑷繁鐨勮蹇嗕笉澶燂紝鐢ㄥ閮ㄨ祫鏂欑粰瀹冨姞鏂?
+import requests
+                                                        # RAG就是检索+增强+生成
+                                                        # "增强"（Augmented）的意思就是：模型自己的记忆不够，用外部资料给它加料
 api_key = "你的deepseek key"
 url = "https://api.deepseek.com/chat/completions"
 headers = {
-    "Authorization":f"Bearer {api_key}",      # Bearer 鍚庨潰鏄┖鏍硷紝鐒跺悗鏄痑pi,濡傛灉涓嶅姞绌烘牸灏变細杩炲湪涓€璧峰洜涓哄墠闈㈡湁f锛屽瓧绗︿覆杩炴帴
+    "Authorization":f"Bearer {api_key}",      # Bearer 后面是空格，然后是api,如果不加空格就会连在一起因为前面有f，字符串连接
     "Content-Type":"application/json"
 }
 knowledge="""
-銆婃帉蹇冮」鐩€嬭瀹氾細
--涓昏鍙細鏉庢旦锛屾€ф牸鍐呮暃
--濂充富鍙細鏋楅洩锛屾€ф牸娓╂煍
--鏉庢旦鍦ㄧ敾闈㈠乏渚э紝鏋楅洩鍦ㄧ敾闈㈠彸渚?
-"""                                           # 涓夊紩鍙峰氨鏄法琛屽啓瀛楃涓诧紝鍙屽紩鍙锋瘡娆℃崲琛岄兘浼氱敓鎴愭柊鐨勫弻寮曞彿锛屼笁寮曞彿鏇村姞鏂逛究
+《掌心项目》设定：
+-主角叫：李浩，性格内敛
+-女主叫：林雪，性格温柔
+-李浩在画面左侧，林雪在画面右侧
+"""                                           # 三引号就是跨行写字符串，双引号每次换行都会生成新的双引号，三引号更加方便
 messages =[{
-    "role":"system","content":"浣犲彧鏍规嵁鐢ㄦ埛鎻愪緵鐨勮祫鏂欏洖绛旈棶棰樸€傝祫鏂欓噷娌℃湁浣犲氨鍥炵瓟:'璧勬枡涓病鏈夋壘鍒?,涓嶈缂栭€犮€?,
-    "role":"user","content":f"杩欐槸鎻愪緵鐨勮祫鏂橽n{knowledge}銆?}     # f 鐨勪綔鐢細璁╄繖涓瓧绗︿覆鍙樻垚 f-string锛堟牸寮忓寲瀛楃涓诧級鍔犱簡fnowledge灏辨槸鍙橀噺
-                                                                 # 娌℃湁f nowledge灏辨槸nowledge杩欏嚑涓瓧姣?
+    "role":"system","content":"你只根据用户提供的资料回答问题。资料里没有你就回答:'资料中没有找到',不要编造。",
+    "role":"user","content":f"这是提供的资料\n{knowledge}。"}     # f 的作用：让这个字符串变成 f-string（格式化字符串）加了fnowledge就是变量
+                                                                 # 没有f nowledge就是nowledge这几个字母
     ]
 while True:
-    user = input("璇疯緭鍏ラ棶棰?)
-    if user == "閫€鍑?:
+    user = input("请输入问题")
+    if user == "退出":
         break
     messages.append({"role":"user","content":user})
     data = {"model":"deepseek-chat","messages":messages}

@@ -1,4 +1,4 @@
-﻿import requests
+import requests
 import math
 
 zhipu_key = "你的智谱key"
@@ -32,60 +32,60 @@ chat_headers = {
     "Content-Type":"application/json"
 }
 
-chunks = ["涓昏鍙潕娴╋紝鎬ф牸鍐呮暃銆?,
-    "濂充富鍙灄闆紝鎬ф牸娓╂煍銆?,
-    "鏉庢旦鍦ㄧ敾闈㈠乏渚э紝鏋楅洩鍦ㄧ敾闈㈠彸渚с€?,
-    "閰嶈锛氬垵闆?,
-    "杩欓儴婕墽姣忎釜闀滃ご 8 绉掋€?]
+chunks = ["主角叫李浩，性格内敛。",
+    "女主叫林雪，性格温柔。",
+    "李浩在画面左侧，林雪在画面右侧。",
+    "配角：初雪",
+    "这部漫剧每个镜头 8 秒。"]
 
 chunk_vect = []
 for chunk in chunks:
-    vec = get_embedding(chunk)          # 璁＄畻璧勬枡鍧楃殑鍚戦噺
-    chunk_vect.append((chunk,vec))      # 鍚戦噺涓庤祫鏂欏潡浠ュ厓缁勭殑鏂瑰紡鏀惧湪涓€璧峰苟瀛樺叆鍒楄〃
+    vec = get_embedding(chunk)          # 计算资料块的向量
+    chunk_vect.append((chunk,vec))      # 向量与资料块以元组的方式放在一起并存入列表
 
 while True:
     
-    question = input("璇疯緭鍏ラ棶棰橈細")
-    if question == "閫€鍑? or question =="缁撴潫":
+    question = input("请输入问题：")
+    if question == "退出" or question =="结束":
         break
     q_vec = get_embedding(question)
 
 
     scored = []
     for chunk,vec in chunk_vect:
-        score = cosine(q_vec,vec)    # 绠楅棶棰樹笌璧勬枡鍧楃殑鐩镐技搴?
-        scored.append((chunk,score)) # 灏嗚祫鏂欏潡涓庣浉浼煎害鐨勫厓缁勫苟瀛樺叆鍒楄〃
-    scored.sort(key=lambda x:x[1],reverse=True)     # .sort()鍒楄〃鎺掑簭锛屼笉鐢熸垚鏂板垪琛ㄣ€傞粯璁ゅ崌搴忥紝reverse=True闄嶅簭
-                                                # lambda x:x[1]琛ㄧず鎸夊厓缁勪腑绗簩涓厓绱犳帓搴?
-                                                # 璇硶: 鍑芥暟鍚?= lambda 褰㈠弬 : 杩斿洖鍊?
-                                                # lambda鏄畾涔夊尶鍚嶅嚱鏁扮殑鍏抽敭瀛?鐩稿綋浜庡嚱鏁扮殑def
-                                                # key 鏄?sort 鐨勪竴涓弬鏁帮紝瀹冪殑浣滅敤鏄?鍛婅瘔 sort锛氱敤杩欎釜鍑芥暟鐨勮繑鍥炲€兼潵缁欐瘡涓厓绱犵畻鍑烘瘮杈冨€?
-                                                # x = 鍒楄〃閲岀殑姣忎竴涓厓绱狅紙姣斿 ("濂充富鍙灄闆?, 0.69)锛?
-                                                # x[1] = 鍙栨瘡涓厓绱犵殑绗?1 椤癸紙绱㈠紩浠?0 寮€濮嬶紝鎵€浠?x[1] 鏄垎鏁帮級
-    top = scored[:2]        # 鍙栧嚭鐩镐技搴﹀墠2鐨勫厓绱?
-    print("===妫€绱㈢粨鏋?==")
+        score = cosine(q_vec,vec)    # 算问题与资料块的相似度
+        scored.append((chunk,score)) # 将资料块与相似度的元组并存入列表
+    scored.sort(key=lambda x:x[1],reverse=True)     # .sort()列表排序，不生成新列表。默认升序，reverse=True降序
+                                                # lambda x:x[1]表示按元组中第二个元素排序
+                                                # 语法: 函数名 = lambda 形参 : 返回值
+                                                # lambda是定义匿名函数的关键字,相当于函数的def
+                                                # key 是 sort 的一个参数，它的作用是"告诉 sort：用这个函数的返回值来给每个元素算出比较值"
+                                                # x = 列表里的每一个元素（比如 ("女主叫林雪", 0.69)）
+                                                # x[1] = 取每个元素的第 1 项（索引从 0 开始，所以 x[1] 是分数）
+    top = scored[:2]        # 取出相似度前2的元素
+    print("===检索结果===")
 
 
-    for chunk,score in top:        # 灏嗚祫鏂欏潡涓庣浉浼煎害鍒嗗紑锛屽苟鎵撳嵃
+    for chunk,score in top:        # 将资料块与相似度分开，并打印
         print(f"{score:.4f} {chunk}")
-    context = "\n".join(chunk for chunk,score in top)   # 灏嗗墠2涓绱㈢粨鏋滃悎骞舵垚涓€娈垫枃瀛?
+    context = "\n".join(chunk for chunk,score in top)   # 将前2个检索结果合并成一段文字
     messages = [
-    {"role":"system","content":"浣犲彧鏍规嵁璧勬枡鍥炵瓟闂锛岃祫鏂欓噷娌℃湁灏辫涓嶇煡閬撱€?},
-    {"role":"user","content":f"璧勬枡:\n{context}\n\n闂:{question}"}
+    {"role":"system","content":"你只根据资料回答问题，资料里没有就说不知道。"},
+    {"role":"user","content":f"资料:\n{context}\n\n问题:{question}"}
     ]
     data = {"model":"deepseek-chat","messages":messages}
     resp = requests.post(chat_url,headers=chat_headers,json=data)
     result = resp.json()
-    print("===鍥炵瓟===")
+    print("===回答===")
     print(result["choices"][0]["message"]["content"])
 
 
 
 
 
-# scored.sort(key=lambda x:x[1],reverse=True)   绛変环浜庯細
-#      def get_score(x):       lambda鍖垮悕鍑芥暟鍙樺嚱鏁?
-#          return x[1]         鍥犱负x鏄竴涓厓缁勶紝鍙栧嚭鍏冪粍涓殑绗簩涓厓绱犮€倄灏辨槸scored鍒楄〃锛宻cored涓槸鍏冪粍
-#      scored.sort(key=get_score,reverse=True)     鍦ㄤ娇鐢?sort鏃讹紝杩欎釜鏂规硶灏卞凡缁忔妸scored涓殑鍙傛暟浼犺繘浜嗗嚱鏁癵et_score
-                                                   #  涔熷氨绛変簬 get_score(scored)
-                                                   # key 鏄?sort 鐨勪竴涓弬鏁帮紝瀹冪殑浣滅敤鏄?鍛婅瘔 sort锛氱敤杩欎釜鍑芥暟鏉ョ粰姣忎釜鍏冪礌绠楀嚭姣旇緝鍊?
+# scored.sort(key=lambda x:x[1],reverse=True)   等价于：
+#      def get_score(x):       lambda匿名函数变函数
+#          return x[1]         因为x是一个元组，取出元组中的第二个元素。x就是scored列表，scored中是元组
+#      scored.sort(key=get_score,reverse=True)     在使用.sort时，这个方法就已经把scored中的参数传进了函数get_score
+                                                   #  也就等于 get_score(scored)
+                                                   # key 是 sort 的一个参数，它的作用是"告诉 sort：用这个函数来给每个元素算出比较值"

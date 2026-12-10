@@ -1,63 +1,63 @@
-﻿import requests   # request 涓撻棬鍙戦€乭ttp璇锋眰鐨勫簱
-                  # 璋?API 鐨?涓変欢濂?鏄粈涔堬紵鍚勮嚜璐熻矗浠€涔堬紵
-                  # 1. url  鎺ュ彛鍦板潃 2. headers 璇锋眰澶?3. data 璇锋眰浣?
+import requests   # request 专门发送http请求的库
+                  # 调 API 的"三件套"是什么？各自负责什么？
+                  # 1. url  接口地址 2. headers 请求头 3. data 请求体
 
 api_key = "你的deepseek key"   # apikey
 
-url = "https://api.deepseek.com/chat/completions"   # 鎺ュ彛鍦板潃锛宒eepseek浜戠鏈嶅姟鍣ㄧ殑鍦板潃
-headers = {   # 闅忕敤鎴烽棶棰樹竴鍚屽彂閫佺粰妯″瀷鐨勪俊鎭紝鍛婅瘔鏈嶅姟鍣紝杩欎釜璇锋眰鏄敱鍝釜鐢ㄦ埛鍙戝嚭鐨勶紝鍙戦€佺殑鏁版嵁绫诲瀷
-    "Authorization": f"Bearer {api_key}",    # 浣滅敤鏄憡璇夋湇鍔″櫒锛岃繖涓姹傛槸鐢卞摢涓敤鎴峰彂鍑虹殑
-    "Content-Type": "application/json"       # 浣滅敤鏄憡璇夋湇鍔″櫒锛屽彂閫佺殑鏁版嵁绫诲瀷   application/json 琛ㄧず鍙戦€佺殑鏄痡son鏍煎紡鐨勬暟鎹?
-                                            # application琛ㄧず搴旂敤鏁版嵁锛宩son琛ㄧずjson鏍煎紡鐨勬暟鎹€?json灏辨槸搴旂敤鏁版嵁鐨勭被鍨?
-                                            # Content-Type  灏辨槸涓€涓牸寮忥紝鏍煎紡灏辨槸 鈥滃ぇ绫?鍏蜂綋鏍煎紡鈥濓紝姣斿鍥剧墖鏍煎紡鏄痠mage/png
+url = "https://api.deepseek.com/chat/completions"   # 接口地址，deepseek云端服务器的地址
+headers = {   # 随用户问题一同发送给模型的信息，告诉服务器，这个请求是由哪个用户发出的，发送的数据类型
+    "Authorization": f"Bearer {api_key}",    # 作用是告诉服务器，这个请求是由哪个用户发出的
+    "Content-Type": "application/json"       # 作用是告诉服务器，发送的数据类型   application/json 表示发送的是json格式的数据
+                                            # application表示应用数据，json表示json格式的数据。 json就是应用数据的类型
+                                            # Content-Type  就是一个格式，格式就是 “大类/具体格式”，比如图片格式是image/png
 }
-massages = []   # 鑱婂ぉ璁板綍锛屼篃灏辨槸涓婁笅鏂囪蹇嗭紝鐢ㄦ潵淇濆瓨鐢ㄦ埛鍜孉I鐨勫璇濊褰? 鍒楄〃锛屽垪琛ㄤ腑鐨勬暟鎹槸瀛楀吀
+massages = []   # 聊天记录，也就是上下文记忆，用来保存用户和AI的对话记录  列表，列表中的数据是字典
 while True:
-    user = input("杈撳叆闂")
-    if user == "閫€鍑?:
+    user = input("输入问题")
+    if user == "退出":
         break
-    massages.append({"role": "user", "content": user})     # 璇存槑鏄皝璇寸殑鈥渞ole鈥濓細鈥渦ser鈥濊〃绀虹敤鎴凤紙鍥哄畾鏍煎紡锛夊憡璇夋ā鍨嬫槸璋佸湪鎻愰棶棰?
-                                                           # 鈥渃ontent鈥濊〃绀哄唴瀹癸紝涔熷氨鏄敤鎴疯緭鍏ョ殑鍐呭
+    massages.append({"role": "user", "content": user})     # 说明是谁说的“role”：“user”表示用户（固定格式）告诉模型是谁在提问题
+                                                           # “content”表示内容，也就是用户输入的内容
 
     data = {
-    "model": "deepseek-chat","messages":massages             # 鎸囧畾妯″瀷鍥炵瓟锛宮essages鏄亰澶╄褰曘€傝繖閲屾槸澶嶆暟messages浠ｈ〃澶氭潯锛屽畠鏄垪琛?
-                                                             # massages鍦ㄧ涓€娆′腑灏辨槸鐢ㄦ埛杈撳叆鐨勯棶棰?
+    "model": "deepseek-chat","messages":massages             # 指定模型回答，messages是聊天记录。这里是复数messages代表多条，它是列表
+                                                             # massages在第一次中就是用户输入的问题
 }
-    resp = requests.post(url, headers=headers, json=data)    # 鍙戦€佽姹?璋冪敤request搴撴柟娉昿ost 鍙戦€佽姹傦紝url鏄帴鍙ｅ湴鍧€锛?
-                                                             # headers鏄姹傚ご锛宒ata鏄彂閫佺殑鏁版嵁
-                                                             # post锛坲rl锛?url鏄繀瑕佸弬鏁?
-                                                             # 鍚庣画鐨勫彲浠ョ敤request涓殑鍏抽敭瀛椾笉鐢ㄥ湪涔庨『搴忋€備緥濡俲son=data
-    result = resp.json()                                     # resp.json() 灏嗚繑鍥炵殑json鏍煎紡鐨勬暟鎹浆鍖栦负python涓殑瀛楀吀
-                                                             # json()鏂规硶鐨勪綔鐢ㄥ氨鏄浆鍖栦负瀛楀吀锛屼笉杩囨槸json鏍煎紡鐨?
-    answer = result["choices"][0]["message"]["content"]      # 鍦ㄨ繑鍥炵殑鏁版嵁涓彇鍑?choices"閿殑鍊硷紝"choices"鐨勫€兼槸涓€涓垪琛?
-                                                             # choices[0]鍙栧嚭鍒楄〃鐨勭涓€涓厓绱狅紝鏄竴涓瓧鍏?
-                                                             # 鍐嶅彇鍑?content"閿殑鍊硷紝涔熷氨鏄湰娆＄殑鍥炵瓟
-                                                             # 杩欓噷鏄痬essage鏄崟鏁帮紝涔熷氨鏄竴鏉★紝鍥犱负鍥炵瓟鐨勫瓧鍏稿氨涓€涓俊鎭?
+    resp = requests.post(url, headers=headers, json=data)    # 发送请求 调用request库方法post 发送请求，url是接口地址，
+                                                             # headers是请求头，data是发送的数据
+                                                             # post（url） url是必要参数
+                                                             # 后续的可以用request中的关键字不用在乎顺序。例如json=data
+    result = resp.json()                                     # resp.json() 将返回的json格式的数据转化为python中的字典
+                                                             # json()方法的作用就是转化为字典，不过是json格式的
+    answer = result["choices"][0]["message"]["content"]      # 在返回的数据中取出"choices"键的值，"choices"的值是一个列表
+                                                             # choices[0]取出列表的第一个元素，是一个字典
+                                                             # 再取出"content"键的值，也就是本次的回答
+                                                             # 这里是message是单数，也就是一条，因为回答的字典就一个信息
     answers = result["id"] 
-    print("AI",answer,"鏈璇锋眰鐨勭紪鍙锋槸锛?,answers)                                       # 杈撳嚭鍥炵瓟
-    massages.append({"role":"assistant","content":answer})   # "role":"assistant"琛ㄧずai鐨勮韩浠斤紝灏哸i鐨勫洖绛斿啓鍏ュ垪琛╩assages涓?
+    print("AI",answer,"本次请求的编号是：",answers)                                       # 输出回答
+    massages.append({"role":"assistant","content":answer})   # "role":"assistant"表示ai的身份，将ai的回答写入列表massages中
 
 
 
 
-# 浠ヤ笅鏄姹傝繑鍥炵殑鏁版嵁鏈夐偅浜涗笢瑗匡紝闇€瑕佸彇浠€涔堜笢瑗?
+# 以下是请求返回的数据有那些东西，需要取什么东西
 
 #     result = {
-#     "id": "chatcmpl-xxx",          # 杩欐璇锋眰鐨勭紪鍙?
+#     "id": "chatcmpl-xxx",          # 这次请求的编号
 #     "object": "chat.completion",
-#     "created": 1764558900,         # 鏃堕棿鎴?
-#     "model": "deepseek-chat",      # 鐢ㄤ簡鍝釜妯″瀷
-#     "choices": [                   # 鈫?杩欏氨鏄綘闂殑 choices
+#     "created": 1764558900,         # 时间戳
+#     "model": "deepseek-chat",      # 用了哪个模型
+#     "choices": [                   # ← 这就是你问的 choices
 #         {
-#             "index": 0,            # 绗嚑鏉″€欓€?
-#             "message": {           # 杩欐潯鍊欓€夌殑鍐呭
+#             "index": 0,            # 第几条候选
+#             "message": {           # 这条候选的内容
 #                 "role": "assistant",
-#                 "content": "鎴戞槸DeepSeek..."
+#                 "content": "我是DeepSeek..."
 #             },
-#             "finish_reason": "stop"  # 涓轰粈涔堝仠锛坰top=姝ｅ父璇村畬锛?
+#             "finish_reason": "stop"  # 为什么停（stop=正常说完）
 #         }
 #     ],
-#     "usage": {                     # 鐢ㄩ噺锛堣姳浜嗗灏?token锛?
+#     "usage": {                     # 用量（花了多少 token）
 #         "prompt_tokens": 10,
 #         "completion_tokens": 8,
 #         "total_tokens": 18
